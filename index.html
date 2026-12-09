@@ -13,6 +13,7 @@
 <button class="card" onclick="openArcade('coins')"><div class="emoji">🪙</div><h2>Лови монетки</h2><div class="desc">Собирай монеты за 30 секунд и избегай бомб!</div><span class="play">ИГРАТЬ →</span></button>
 <button class="card" onclick="openArcade('chess')"><div class="emoji">⚔️♟️</div><h2>Экшен-шахматы</h2><div class="desc">Обычные шахматные ходы. Но каждое взятие превращается в дуэль!</div><span class="play">В БОЙ →</span></button>
 <button class="card" onclick="openArcade('retro')"><div class="emoji">🕹️</div><h2>Ретро-осмотр</h2><div class="desc">Виртуальный музей Game Boy и легендарных приставок. Выбирай и вращай модели.</div><span class="play">ОСМОТРЕТЬ →</span></button>
+<button class="card" onclick="openArcade('stunt')"><div class="emoji">🏍️</div><h2>Стант</h2><div class="desc">Гони на мотоцикле, прыгай с трамплинов и крути трюки в воздухе!</div><span class="play">ПОГНАТЬ →</span></button>
 <button class="card" onclick="openArcade('reseller')"><div class="emoji">💸</div><h2>Перекуп</h2><div class="desc">Покупай технику подешевле, торгуйся с рынком и продавай дороже. Стань легендой барахолки!</div><span class="play">ЗАРАБОТАТЬ →</span></button>
 </section>
 <section class="panel" id="arcade"><div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2 id="arcadeTitle"></h2><div class="score" id="arcadeScore">0</div></div><canvas id="gameCanvas" width="360" height="440"></canvas><div class="controls"><button id="left">◀</button><button class="start" id="start">НАЧАТЬ</button><button id="right">▶</button></div><p class="hint" id="arcadeHint"></p></section>
@@ -34,6 +35,12 @@
 </section>
 <section class="panel" id="retroPanel"><div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2>🕹️ Ретро-осмотр</h2><div class="chess-score">Музей</div></div><div class="retro-tabs" id="retroTabs"></div><div class="retro-stage"><canvas class="retro-3d" id="retro3d"></canvas><div class="retro-model gb" id="retroModel"><div class="retro-screen"><span id="retroScreenText">RETRO</span></div><div class="retro-brand" id="retroBrand">GAME BOY</div><div class="retro-dpad"></div><div class="retro-buttons"><i></i><i></i></div><div class="retro-speaker"></div></div></div><div class="retro-info"><h3 id="retroName">Nintendo Game Boy</h3><p id="retroDesc">Легендарная портативная консоль.</p><div class="retro-tip">Проводи пальцем по модели, чтобы вращать её. Выбирай приставки выше.</div><label class="retro-upload">＋ Загрузить 3D-модель PSP (.obj)<input id="retroObjFile" type="file" accept=".obj,model/obj,text/plain"></label><div class="retro-status" id="retroStatus">Можно загрузить свой OBJ-файл и осматривать настоящую модель.</div></div></section>
 
+<section class="panel" id="stuntPanel">
+ <div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2>🏍️ Стант</h2><div class="score" id="stuntScore">0 м</div></div>
+ <canvas id="stuntCanvas" width="720" height="420" style="display:block;width:100%;height:auto;aspect-ratio:720/420;background:linear-gradient(#182440,#34405a 65%,#20283b);border-radius:15px;touch-action:none"></canvas>
+ <div class="controls"><button id="stuntLeanLeft">↶</button><button class="start" id="stuntStart">СТАРТ</button><button id="stuntLeanRight">↷</button></div>
+ <p class="hint" id="stuntHint">Нажимай ↶ и ↷ в воздухе, чтобы делать сальто. Приземляйся на колёса!</p>
+</section>
 <section class="panel" id="resellerPanel">
  <div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2>💸 Перекуп</h2><div class="chess-score" id="resellerDay">День 1/30</div></div>
  <div class="reseller-stats"><div><small>Твои деньги</small><b id="resellerCash">₽5 000</b></div><div><small>Стоимость склада</small><b id="resellerWorth">₽0</b></div><div><small>Цель</small><b>₽15 000</b></div></div>
@@ -48,8 +55,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.124.0/three.min.js"></script><script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r124/examples/js/loaders/OBJLoader.js"></script>
 <script>
 const canvas=document.getElementById('gameCanvas'),cx=canvas.getContext('2d');let arcadeMode='dodge',run=false,raf=0,last=0,score=0,time=30,spawn=0,items=[],player={x:163,y:390,w:34,h:28},keys={left:false,right:false};
-function openArcade(m){document.getElementById('menu').style.display='none';document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');if(m==='reseller'){document.getElementById('resellerPanel').classList.add('active');if(!resellerStarted)resellerRestart();return}if(m==='chess'){document.getElementById('chessPanel').classList.add('active');resetChess();return}if(m==='retro'){document.getElementById('retroPanel').classList.add('active');initRetro();return}arcadeMode=m;document.getElementById('arcade').classList.add('active');document.getElementById('arcadeTitle').textContent=m==='dodge'?'🚀 Уклоняйся!':'🪙 Лови монетки';document.getElementById('arcadeHint').textContent=m==='dodge'?'Уворачивайся от блоков. Они ускоряются!':'Собирай монеты 30 секунд. Красные бомбы опасны!';arcadeReset();arcadeDraw()}
-function backMenu(){clearTimeout(aiTimer);aiThinking=false;arcadeStop();document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('menu').style.display='grid'}
+function openArcade(m){document.getElementById('menu').style.display='none';document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');if(m==='stunt'){document.getElementById('stuntPanel').classList.add('active');stuntReset();return}if(m==='reseller'){document.getElementById('resellerPanel').classList.add('active');if(!resellerStarted)resellerRestart();return}if(m==='chess'){document.getElementById('chessPanel').classList.add('active');resetChess();return}if(m==='retro'){document.getElementById('retroPanel').classList.add('active');initRetro();return}arcadeMode=m;document.getElementById('arcade').classList.add('active');document.getElementById('arcadeTitle').textContent=m==='dodge'?'🚀 Уклоняйся!':'🪙 Лови монетки';document.getElementById('arcadeHint').textContent=m==='dodge'?'Уворачивайся от блоков. Они ускоряются!':'Собирай монеты 30 секунд. Красные бомбы опасны!';arcadeReset();arcadeDraw()}
+function backMenu(){clearTimeout(aiTimer);aiThinking=false;arcadeStop();document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');stuntStop();document.getElementById('menu').style.display='grid'}
 function arcadeStop(){run=false;cancelAnimationFrame(raf)}
 function arcadeReset(){arcadeStop();score=0;time=30;spawn=0;items=[];player.x=163;document.getElementById('arcadeScore').textContent='0';document.getElementById('start').textContent='НАЧАТЬ'}
 function arcadeBegin(){arcadeReset();run=true;last=performance.now();document.getElementById('start').textContent='ЗАНОВО';raf=requestAnimationFrame(arcadeLoop)}
@@ -210,4 +217,57 @@ function resellerRestart(){
 }
 
 if(typeof Chess==='undefined'){document.getElementById('chessHint').textContent='Для шахмат нужно подключение к интернету. Обнови страницу.'}
+
+/* STUNT BIKE */
+const stuntCanvas=document.getElementById('stuntCanvas'),stx=stuntCanvas.getContext('2d');
+let stuntRun=false,stuntRAF=0,stuntLast=0,stuntDistance=0,stuntSpeed=4.2,stuntBike={x:155,y:275,vy:0,angle:0,spin:0,air:false,groundY:310},stuntKeys={left:false,right:false},stuntRamps=[];
+function stuntReset(){
+ stuntStop();stuntDistance=0;stuntSpeed=4.2;stuntBike={x:155,y:275,vy:0,angle:0,spin:0,air:false,groundY:310};stuntRamps=[{x:540,w:115,h:85},{x:1050,w:125,h:95},{x:1600,w:130,h:100}];
+ document.getElementById('stuntScore').textContent='0 м';document.getElementById('stuntStart').textContent='СТАРТ';document.getElementById('stuntHint').textContent='Нажимай ↶ и ↷ в воздухе, чтобы делать сальто. Приземляйся на колёса!';stuntDraw();
+}
+function stuntStop(){stuntRun=false;cancelAnimationFrame(stuntRAF);stuntKeys.left=false;stuntKeys.right=false}
+function stuntBegin(){stuntReset();stuntRun=true;stuntLast=performance.now();document.getElementById('stuntStart').textContent='ЗАНОВО';stuntRAF=requestAnimationFrame(stuntLoop)}
+function stuntLoop(now){if(!stuntRun)return;let dt=Math.min((now-stuntLast)/16.67,2);stuntLast=now;stuntUpdate(dt);stuntDraw();if(stuntRun)stuntRAF=requestAnimationFrame(stuntLoop)}
+function stuntUpdate(dt){
+ const b=stuntBike;b.x+=stuntSpeed*dt;stuntDistance+=stuntSpeed*dt*.08;
+ for(const r of stuntRamps){r.x-=stuntSpeed*dt;if(r.x<-160)r.x+=1800;}
+ if(!b.air){
+  b.y=b.groundY-35;
+  const ramp=stuntRamps.find(r=>r.x<b.x+75&&r.x+r.w>b.x+25);
+  if(ramp&&b.x>ramp.x+15){b.air=true;b.vy=-11.5;b.spin=0;b.angle=-.24;}
+ }else{
+  b.vy+=.48*dt;b.y+=b.vy*dt;
+  if(stuntKeys.left){b.spin-=.105*dt;b.angle-=.105*dt}
+  if(stuntKeys.right){b.spin+=.105*dt;b.angle+=.105*dt}
+  if(b.y>=b.groundY-35&&b.vy>0){
+   b.y=b.groundY-35;b.vy=0;b.air=false;
+   const full=((b.angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+   const upright=Math.min(full,Math.abs(full-Math.PI*2));
+   if(upright<.48){stuntDistance+=Math.abs(b.spin)>1?35:0;b.angle=0;b.spin=0;document.getElementById('stuntHint').textContent='Красивая посадка! Продолжай!'}
+   else{stuntRun=false;document.getElementById('stuntHint').textContent='Ой! Неудачное приземление. Нажми «ЗАНОВО».'}
+  }
+ }
+ document.getElementById('stuntScore').textContent=Math.floor(stuntDistance)+' м';
+}
+function stuntDraw(){
+ const c=stx;c.clearRect(0,0,720,420);
+ const sky=c.createLinearGradient(0,0,0,420);sky.addColorStop(0,'#182440');sky.addColorStop(1,'#46536b');c.fillStyle=sky;c.fillRect(0,0,720,420);
+ c.fillStyle='#77839a';for(let i=0;i<7;i++){let x=((i*145-stuntDistance*2)%850+850)%850-80;c.beginPath();c.arc(x,95+(i%3)*35,25+(i%2)*12,0,Math.PI*2);c.fill()}
+ c.fillStyle='#252c3d';c.fillRect(0,310,720,110);c.fillStyle='#b4bfd0';c.fillRect(0,310,720,5);
+ c.save();c.translate(-stuntBike.x+155,0);
+ for(const r of stuntRamps){c.fillStyle='#f0a34a';c.beginPath();c.moveTo(r.x,310);c.lineTo(r.x+r.w,310);c.lineTo(r.x+r.w,310-r.h);c.closePath();c.fill();c.fillStyle='#ffe0a3';c.fillRect(r.x+8,300,Math.max(0,r.w-16),5)}
+ c.restore();
+ const b=stuntBike;c.save();c.translate(155,b.y);c.rotate(b.angle);
+ c.strokeStyle='#f2f4ff';c.lineWidth=6;c.lineCap='round';
+ c.beginPath();c.arc(-30,22,19,0,Math.PI*2);c.arc(31,22,19,0,Math.PI*2);c.stroke();
+ c.strokeStyle='#ffb14b';c.lineWidth=8;c.beginPath();c.moveTo(-30,22);c.lineTo(-5,-4);c.lineTo(31,22);c.lineTo(4,22);c.lineTo(-30,22);c.moveTo(-5,-4);c.lineTo(12,-8);c.stroke();
+ c.strokeStyle='#b9d3ff';c.lineWidth=7;c.beginPath();c.moveTo(-5,-5);c.lineTo(0,-30);c.lineTo(19,-20);c.stroke();
+ c.fillStyle='#f0c6a0';c.beginPath();c.arc(2,-39,11,0,Math.PI*2);c.fill();
+ c.fillStyle='#7d8fff';c.fillRect(-10,-31,20,19);c.restore();
+ c.fillStyle='#fff';c.font='bold 16px system-ui';c.fillText('STUNT RUN',18,30);
+}
+function stuntBind(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();stuntKeys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>stuntKeys[key]=false))}
+stuntBind('stuntLeanLeft','left');stuntBind('stuntLeanRight','right');
+document.getElementById('stuntStart').addEventListener('click',stuntBegin);
+
 </script></body></html>
