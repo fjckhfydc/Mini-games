@@ -222,7 +222,7 @@ if(typeof Chess==='undefined'){document.getElementById('chessHint').textContent=
 const stuntCanvas=document.getElementById('stuntCanvas'),stx=stuntCanvas.getContext('2d');
 let stuntRun=false,stuntRAF=0,stuntLast=0,stuntDistance=0,stuntSpeed=4.2,stuntBike={x:155,y:275,vy:0,angle:0,spin:0,air:false,groundY:310},stuntKeys={left:false,right:false},stuntRamps=[];
 function stuntReset(){
- stuntStop();stuntDistance=0;stuntSpeed=4.2;stuntBike={x:155,y:275,vy:0,angle:0,spin:0,air:false,groundY:310};stuntRamps=[{x:540,w:115,h:85},{x:1050,w:125,h:95},{x:1600,w:130,h:100}];
+ stuntStop();stuntDistance=0;stuntSpeed=4.2;stuntBike={x:155,y:275,vy:0,angle:0,spin:0,air:false,groundY:310};stuntRamps=[{x:900,w:125,h:85},{x:1600,w:135,h:95},{x:2350,w:145,h:105}];
  document.getElementById('stuntScore').textContent='0 м';document.getElementById('stuntStart').textContent='СТАРТ';document.getElementById('stuntHint').textContent='Нажимай ↶ и ↷ в воздухе, чтобы делать сальто. Приземляйся на колёса!';stuntDraw();
 }
 function stuntStop(){stuntRun=false;cancelAnimationFrame(stuntRAF);stuntKeys.left=false;stuntKeys.right=false}
@@ -230,7 +230,7 @@ function stuntBegin(){stuntReset();stuntRun=true;stuntLast=performance.now();doc
 function stuntLoop(now){if(!stuntRun)return;let dt=Math.min((now-stuntLast)/16.67,2);stuntLast=now;stuntUpdate(dt);stuntDraw();if(stuntRun)stuntRAF=requestAnimationFrame(stuntLoop)}
 function stuntUpdate(dt){
  const b=stuntBike;b.x+=stuntSpeed*dt;stuntDistance+=stuntSpeed*dt*.08;
- for(const r of stuntRamps){r.x-=stuntSpeed*dt;if(r.x<-160)r.x+=1800;}
+ for(const r of stuntRamps){r.x-=stuntSpeed*dt;if(r.x<-180)r.x+=2500;}
  if(!b.air){
   b.y=b.groundY-35;
   const ramp=stuntRamps.find(r=>r.x<b.x+75&&r.x+r.w>b.x+25);
