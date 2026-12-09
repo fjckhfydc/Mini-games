@@ -16,6 +16,7 @@
 <button class="card" onclick="openArcade('stunt')"><div class="emoji">🏍️</div><h2>Стант</h2><div class="desc">Гони на мотоцикле, прыгай с трамплинов и крути трюки в воздухе!</div><span class="play">ПОГНАТЬ →</span></button>
 <button class="card" onclick="openArcade('badperson')"><div class="emoji">🕵️</div><h2>Плохой человек</h2><div class="desc">Сюжетная игра: встретись с обидчиком, собери доказательства и добейся справедливости.</div><span class="play">НАЧАТЬ →</span></button>
 <button class="card" onclick="openArcade('reseller')"><div class="emoji">💸</div><h2>Перекуп</h2><div class="desc">Покупай технику подешевле, торгуйся с рынком и продавай дороже. Стань легендой барахолки!</div><span class="play">ЗАРАБОТАТЬ →</span></button>
+<button class="card" onclick="openMannequin()"><div class="emoji">🧩</div><h2>Манекен-лаборатория</h2><div class="desc">Мультяшная физическая песочница: разбирай манекен на детали, двигай их и собирай обратно.</div><span class="play">ИГРАТЬ →</span></button>
 </section>
 <section class="panel" id="badpersonPanel">
  <div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2>🕵️ Плохой человек</h2><div class="score" id="bpScore">0/4</div></div>
@@ -34,6 +35,15 @@
  </div>
  <p class="hint" id="bpHint">4 предмета · 4 абсурдные реакции. Никакой реалистичной драки.</p>
  <button class="action primary" style="width:100%;margin-top:10px" onclick="bpRestart()">Начать заново</button>
+</section>
+<section class="panel" id="mannequinPanel">
+<div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2>🧩 Манекен-лаборатория</h2><div class="chess-score" id="mannequinCount">0 / 7 деталей</div></div>
+<p class="hint">Мультяшная физическая песочница. Тапай по деталям, перетаскивай их и наблюдай за физикой.</p>
+<div style="position:relative;border-radius:15px;overflow:hidden;border:1px solid #ffffff25;background:radial-gradient(ellipse at 50% 25%,#34435d,#121827 75%)">
+<canvas id="mannequinCanvas" width="960" height="600" style="display:block;width:100%;height:auto;aspect-ratio:16/10;background:transparent;touch-action:none"></canvas>
+</div>
+<div class="controls"><button class="start" onclick="mannequinBreak()">РАЗОБРАТЬ</button><button onclick="mannequinRestore()">СОБРАТЬ</button><button onclick="mannequinShake()">ТРЯСКА</button></div>
+<p class="hint">Никакой крови или реалистичных повреждений — только детали учебного манекена и игровая физика.</p>
 </section>
 <section class="panel" id="arcade"><div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2 id="arcadeTitle"></h2><div class="score" id="arcadeScore">0</div></div><canvas id="gameCanvas" width="360" height="440"></canvas><div class="controls"><button id="left">◀</button><button class="start" id="start">НАЧАТЬ</button><button id="right">▶</button></div><p class="hint" id="arcadeHint"></p></section>
 <section class="panel" id="chessPanel">
@@ -74,8 +84,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.124.0/three.min.js"></script><script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r124/examples/js/loaders/OBJLoader.js"></script>
 <script>
 const canvas=document.getElementById('gameCanvas'),cx=canvas.getContext('2d');let arcadeMode='dodge',run=false,raf=0,last=0,score=0,time=30,spawn=0,items=[],player={x:163,y:390,w:34,h:28},keys={left:false,right:false};
-function openArcade(m){document.getElementById('menu').style.display='none';document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');document.getElementById('badpersonPanel').classList.remove('active');if(m==='badperson'){document.getElementById('badpersonPanel').classList.add('active');bpRestart();return}if(m==='stunt'){document.getElementById('stuntPanel').classList.add('active');stuntReset();return}if(m==='reseller'){document.getElementById('resellerPanel').classList.add('active');if(!resellerStarted)resellerRestart();return}if(m==='chess'){document.getElementById('chessPanel').classList.add('active');resetChess();return}if(m==='retro'){document.getElementById('retroPanel').classList.add('active');initRetro();return}arcadeMode=m;document.getElementById('arcade').classList.add('active');document.getElementById('arcadeTitle').textContent=m==='dodge'?'🚀 Уклоняйся!':'🪙 Лови монетки';document.getElementById('arcadeHint').textContent=m==='dodge'?'Уворачивайся от блоков. Они ускоряются!':'Собирай монеты 30 секунд. Красные бомбы опасны!';arcadeReset();arcadeDraw()}
-function backMenu(){clearTimeout(aiTimer);aiThinking=false;arcadeStop();document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');document.getElementById('badpersonPanel').classList.remove('active');stuntStop();document.getElementById('menu').style.display='grid'}
+function openArcade(m){document.getElementById('menu').style.display='none';document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');document.getElementById('badpersonPanel').classList.remove('active');document.getElementById('mannequinPanel').classList.remove('active');if(m==='badperson'){document.getElementById('badpersonPanel').classList.add('active');bpRestart();return}if(m==='stunt'){document.getElementById('stuntPanel').classList.add('active');stuntReset();return}if(m==='reseller'){document.getElementById('resellerPanel').classList.add('active');if(!resellerStarted)resellerRestart();return}if(m==='chess'){document.getElementById('chessPanel').classList.add('active');resetChess();return}if(m==='retro'){document.getElementById('retroPanel').classList.add('active');initRetro();return}arcadeMode=m;document.getElementById('arcade').classList.add('active');document.getElementById('arcadeTitle').textContent=m==='dodge'?'🚀 Уклоняйся!':'🪙 Лови монетки';document.getElementById('arcadeHint').textContent=m==='dodge'?'Уворачивайся от блоков. Они ускоряются!':'Собирай монеты 30 секунд. Красные бомбы опасны!';arcadeReset();arcadeDraw()}
+function backMenu(){clearTimeout(aiTimer);aiThinking=false;arcadeStop();document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');document.getElementById('badpersonPanel').classList.remove('active');document.getElementById('mannequinPanel').classList.remove('active');stuntStop();document.getElementById('menu').style.display='grid'}
 function arcadeStop(){run=false;cancelAnimationFrame(raf)}
 function arcadeReset(){arcadeStop();score=0;time=30;spawn=0;items=[];player.x=163;document.getElementById('arcadeScore').textContent='0';document.getElementById('start').textContent='НАЧАТЬ'}
 function arcadeBegin(){arcadeReset();run=true;last=performance.now();document.getElementById('start').textContent='ЗАНОВО';raf=requestAnimationFrame(arcadeLoop)}
@@ -333,4 +343,51 @@ function bpChoose(action){
   document.getElementById('bpHint').textContent='МИССИЯ ПРОЙДЕНА ✓';
  }
 }
+
+/* MANNEQUIN PHYSICS SANDBOX */
+const mannequinCanvas=document.getElementById('mannequinCanvas'),mn=mannequinCanvas.getContext('2d');
+const mannequinParts=[
+ {id:'head',x:480,y:125,w:78,h:78,color:'#f3c66e',name:'Голова'},
+ {id:'body',x:480,y:260,w:120,h:158,color:'#66a9dc',name:'Корпус'},
+ {id:'armL',x:390,y:260,w:48,h:140,color:'#7bc9b5',name:'Рука'},
+ {id:'armR',x:570,y:260,w:48,h:140,color:'#7bc9b5',name:'Рука'},
+ {id:'legL',x:445,y:435,w:56,h:150,color:'#9b8be6',name:'Нога'},
+ {id:'legR',x:515,y:435,w:56,h:150,color:'#9b8be6',name:'Нога'},
+ {id:'visor',x:480,y:127,w:45,h:16,color:'#29384f',name:'Визор'}
+];
+let mnDetached=0,mnDrag=null,mnParticles=[];
+function mannequinHud(){document.getElementById('mannequinCount').textContent=mnDetached+' / 7 деталей'}
+function mannequinReset(){mannequinParts.forEach(p=>{p.homeX=p.x;p.homeY=p.y;p.vx=0;p.vy=0;p.angle=0;p.spin=0;p.off=false});mnDetached=0;mnParticles=[];mannequinHud()}
+function mannequinDetach(p,power=1){if(p.off)return;p.off=true;mnDetached++;p.vx=(Math.random()-.5)*7*power;p.vy=-3-Math.random()*5*power;p.spin=(Math.random()-.5)*.13;mannequinHud();for(let i=0;i<8;i++)mnParticles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:25,color:p.color})}
+function mannequinBreak(){mannequinParts.forEach(p=>mannequinDetach(p,1))}
+function mannequinRestore(){mannequinParts.forEach(p=>{p.x=p.homeX;p.y=p.homeY;p.vx=0;p.vy=0;p.angle=0;p.spin=0;p.off=false});mnDetached=0;mnParticles=[];mannequinHud()}
+function mannequinShake(){mannequinParts.forEach(p=>{if(p.off){p.vx+=(Math.random()-.5)*13;p.vy-=Math.random()*8}})}
+function mnRound(x,y,w,h,r){mn.beginPath();mn.roundRect(x-w/2,y-h/2,w,h,r);mn.fill()}
+function mannequinDraw(){
+ const W=960,H=600;mn.clearRect(0,0,W,H);
+ mn.strokeStyle='#44536a55';mn.lineWidth=1;
+ for(let x=0;x<W;x+=48){mn.beginPath();mn.moveTo(x,0);mn.lineTo(x,H);mn.stroke()}
+ for(let y=24;y<H;y+=48){mn.beginPath();mn.moveTo(0,y);mn.lineTo(W,y);mn.stroke()}
+ mn.strokeStyle='#8292a8';mn.lineWidth=3;mn.beginPath();mn.moveTo(25,550);mn.lineTo(935,550);mn.stroke();
+ const by=id=>mannequinParts.find(p=>p.id===id);
+ [['head','body'],['body','armL'],['body','armR'],['body','legL'],['body','legR']].forEach(pair=>{const a=by(pair[0]),b=by(pair[1]);if(!a.off&&!b.off){mn.strokeStyle='#e6eefb88';mn.lineWidth=8;mn.beginPath();mn.moveTo(a.x,a.y);mn.lineTo(b.x,b.y);mn.stroke()}});
+ mannequinParts.forEach(p=>{
+  mn.save();mn.translate(p.x,p.y);mn.rotate(p.angle);mn.shadowColor='#0009';mn.shadowBlur=13;mn.fillStyle=p.color;
+  mnRound(0,0,p.w,p.h,p.id==='head'?24:Math.min(20,p.w/2));
+  if(p.id==='head'){mn.shadowBlur=0;mn.fillStyle='#29364b';mn.fillRect(-21,-8,42,8);mn.fillStyle='#fff';mn.beginPath();mn.arc(-13,8,4,0,7);mn.arc(13,8,4,0,7);mn.fill()}
+  else if(p.id!=='visor'){mn.shadowBlur=0;mn.fillStyle='#ffffff35';mnRound(0,-p.h*.25,p.w*.55,5,3)}
+  mn.restore();
+  if(p.off){mn.fillStyle='#dce5f4';mn.font='12px system-ui';mn.textAlign='center';mn.fillText(p.name,p.x,p.y-p.h/2-9)}
+ });
+ mnParticles=mnParticles.filter(q=>q.life-->0);mnParticles.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.1;mn.globalAlpha=q.life/25;mn.fillStyle=q.color;mn.fillRect(q.x,q.y,5,5)});mn.globalAlpha=1;
+}
+function mannequinPhysics(){mannequinParts.forEach(p=>{if(!p.off||p===mnDrag)return;p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.angle+=p.spin;if(p.y+p.h/2>550){p.y=550-p.h/2;p.vy*=-.55;p.vx*=.86;p.spin*=.8;if(Math.abs(p.vy)<.7)p.vy=0}if(p.x-p.w/2<0||p.x+p.w/2>960){p.vx*=-.7;p.x=Math.max(p.w/2,Math.min(960-p.w/2,p.x))}})}
+function mannequinFrame(){mannequinPhysics();mannequinDraw();requestAnimationFrame(mannequinFrame)}
+function mnPoint(e){const r=mannequinCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*600/r.height}}
+mannequinCanvas.addEventListener('pointerdown',e=>{const q=mnPoint(e);for(let i=mannequinParts.length-1;i>=0;i--){const p=mannequinParts[i];if(Math.abs(q.x-p.x)<p.w/2+8&&Math.abs(q.y-p.y)<p.h/2+8){if(!p.off)mannequinDetach(p,.7);mnDrag=p;mnDrag.dx=q.x-p.x;mnDrag.dy=q.y-p.y;mnDrag.last=q;mannequinCanvas.setPointerCapture(e.pointerId);break}}});
+mannequinCanvas.addEventListener('pointermove',e=>{if(!mnDrag)return;const q=mnPoint(e);mnDrag.x=q.x-mnDrag.dx;mnDrag.y=q.y-mnDrag.dy;mnDrag.vx=(q.x-mnDrag.last.x)*.4;mnDrag.vy=(q.y-mnDrag.last.y)*.4;mnDrag.last=q});
+mannequinCanvas.addEventListener('pointerup',()=>mnDrag=null);mannequinCanvas.addEventListener('pointercancel',()=>mnDrag=null);
+function openMannequin(){document.getElementById('menu').style.display='none';document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('mannequinPanel').classList.add('active');}
+mannequinReset();mannequinFrame();
+
 </script></body></html>
