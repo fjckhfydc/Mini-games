@@ -14,7 +14,22 @@
 <button class="card" onclick="openArcade('chess')"><div class="emoji">⚔️♟️</div><h2>Экшен-шахматы</h2><div class="desc">Обычные шахматные ходы. Но каждое взятие превращается в дуэль!</div><span class="play">В БОЙ →</span></button>
 <button class="card" onclick="openArcade('retro')"><div class="emoji">🕹️</div><h2>Ретро-осмотр</h2><div class="desc">Виртуальный музей Game Boy и легендарных приставок. Выбирай и вращай модели.</div><span class="play">ОСМОТРЕТЬ →</span></button>
 <button class="card" onclick="openArcade('stunt')"><div class="emoji">🏍️</div><h2>Стант</h2><div class="desc">Гони на мотоцикле, прыгай с трамплинов и крути трюки в воздухе!</div><span class="play">ПОГНАТЬ →</span></button>
+<button class="card" onclick="openArcade('badperson')"><div class="emoji">🕵️</div><h2>Плохой человек</h2><div class="desc">Сюжетная игра: встретись с обидчиком, собери доказательства и добейся справедливости.</div><span class="play">НАЧАТЬ →</span></button>
 <button class="card" onclick="openArcade('reseller')"><div class="emoji">💸</div><h2>Перекуп</h2><div class="desc">Покупай технику подешевле, торгуйся с рынком и продавай дороже. Стань легендой барахолки!</div><span class="play">ЗАРАБОТАТЬ →</span></button>
+</section>
+<section class="panel" id="badpersonPanel">
+ <div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2>🕵️ Плохой человек</h2><div class="score" id="bpScore">0/3</div></div>
+ <div style="min-height:250px;border-radius:16px;background:radial-gradient(circle at 50% 38%,#424b68,#171d31 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center">
+  <div style="font-size:76px">🧍</div><b style="font-size:20px">Он стоит прямо перед тобой</b><p style="color:#c1c8dc;max-width:420px">Этот человек долго портил тебе жизнь. Ты узнал, что из-за него погиб твой питомец. Сейчас важно не сорваться, а добиться справедливости.</p>
+ </div>
+ <div style="background:#252c49;border-radius:14px;padding:13px;margin-top:12px"><b id="bpTitle">Что будешь делать?</b><p id="bpText" class="hint">Выбирай действия. Твоя цель — собрать доказательства и безопасно остановить его.</p></div>
+ <div class="chess-actions" id="bpChoices">
+  <button class="action" onclick="bpChoose('record')">📱 Включить запись</button>
+  <button class="action" onclick="bpChoose('evidence')">🔎 Собрать улики</button>
+  <button class="action" onclick="bpChoose('help')">🛡️ Позвать помощь</button>
+ </div>
+ <p class="hint" id="bpHint">3 правильных шага — и дело будет передано тем, кто может разобраться.</p>
+ <button class="action primary" style="width:100%;margin-top:10px" onclick="bpRestart()">Начать заново</button>
 </section>
 <section class="panel" id="arcade"><div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2 id="arcadeTitle"></h2><div class="score" id="arcadeScore">0</div></div><canvas id="gameCanvas" width="360" height="440"></canvas><div class="controls"><button id="left">◀</button><button class="start" id="start">НАЧАТЬ</button><button id="right">▶</button></div><p class="hint" id="arcadeHint"></p></section>
 <section class="panel" id="chessPanel">
@@ -55,8 +70,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.124.0/three.min.js"></script><script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r124/examples/js/loaders/OBJLoader.js"></script>
 <script>
 const canvas=document.getElementById('gameCanvas'),cx=canvas.getContext('2d');let arcadeMode='dodge',run=false,raf=0,last=0,score=0,time=30,spawn=0,items=[],player={x:163,y:390,w:34,h:28},keys={left:false,right:false};
-function openArcade(m){document.getElementById('menu').style.display='none';document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');if(m==='stunt'){document.getElementById('stuntPanel').classList.add('active');stuntReset();return}if(m==='reseller'){document.getElementById('resellerPanel').classList.add('active');if(!resellerStarted)resellerRestart();return}if(m==='chess'){document.getElementById('chessPanel').classList.add('active');resetChess();return}if(m==='retro'){document.getElementById('retroPanel').classList.add('active');initRetro();return}arcadeMode=m;document.getElementById('arcade').classList.add('active');document.getElementById('arcadeTitle').textContent=m==='dodge'?'🚀 Уклоняйся!':'🪙 Лови монетки';document.getElementById('arcadeHint').textContent=m==='dodge'?'Уворачивайся от блоков. Они ускоряются!':'Собирай монеты 30 секунд. Красные бомбы опасны!';arcadeReset();arcadeDraw()}
-function backMenu(){clearTimeout(aiTimer);aiThinking=false;arcadeStop();document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');stuntStop();document.getElementById('menu').style.display='grid'}
+function openArcade(m){document.getElementById('menu').style.display='none';document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');document.getElementById('badpersonPanel').classList.remove('active');if(m==='badperson'){document.getElementById('badpersonPanel').classList.add('active');bpRestart();return}if(m==='stunt'){document.getElementById('stuntPanel').classList.add('active');stuntReset();return}if(m==='reseller'){document.getElementById('resellerPanel').classList.add('active');if(!resellerStarted)resellerRestart();return}if(m==='chess'){document.getElementById('chessPanel').classList.add('active');resetChess();return}if(m==='retro'){document.getElementById('retroPanel').classList.add('active');initRetro();return}arcadeMode=m;document.getElementById('arcade').classList.add('active');document.getElementById('arcadeTitle').textContent=m==='dodge'?'🚀 Уклоняйся!':'🪙 Лови монетки';document.getElementById('arcadeHint').textContent=m==='dodge'?'Уворачивайся от блоков. Они ускоряются!':'Собирай монеты 30 секунд. Красные бомбы опасны!';arcadeReset();arcadeDraw()}
+function backMenu(){clearTimeout(aiTimer);aiThinking=false;arcadeStop();document.getElementById('arcade').classList.remove('active');document.getElementById('chessPanel').classList.remove('active');document.getElementById('retroPanel').classList.remove('active');document.getElementById('resellerPanel').classList.remove('active');document.getElementById('stuntPanel').classList.remove('active');document.getElementById('badpersonPanel').classList.remove('active');stuntStop();document.getElementById('menu').style.display='grid'}
 function arcadeStop(){run=false;cancelAnimationFrame(raf)}
 function arcadeReset(){arcadeStop();score=0;time=30;spawn=0;items=[];player.x=163;document.getElementById('arcadeScore').textContent='0';document.getElementById('start').textContent='НАЧАТЬ'}
 function arcadeBegin(){arcadeReset();run=true;last=performance.now();document.getElementById('start').textContent='ЗАНОВО';raf=requestAnimationFrame(arcadeLoop)}
@@ -273,4 +288,15 @@ function stuntBind(id,key){const el=document.getElementById(id);el.addEventListe
 stuntBind('stuntLeanLeft','left');stuntBind('stuntLeanRight','right');
 document.getElementById('stuntStart').addEventListener('click',stuntBegin);
 
+
+/* BAD PERSON STORY */
+let bpProgress=0,bpDone={record:false,evidence:false,help:false};
+function bpRestart(){bpProgress=0;bpDone={record:false,evidence:false,help:false};document.getElementById('bpScore').textContent='0/3';document.getElementById('bpTitle').textContent='Что будешь делать?';document.getElementById('bpText').textContent='Он перед тобой. Собери запись и улики, затем позови помощь.';document.getElementById('bpChoices').style.display='flex';document.getElementById('bpHint').textContent='Выполни три действия, чтобы добиться справедливости.'}
+function bpChoose(action){
+ if(bpDone[action]){document.getElementById('bpHint').textContent='Это действие уже выполнено. Выбери другое.';return}
+ bpDone[action]=true;bpProgress++;document.getElementById('bpScore').textContent=bpProgress+'/3';
+ const messages={record:'Запись сохранена. Теперь есть подтверждение происходящего.',evidence:'Ты нашёл важные доказательства и сохранил их.',help:'Помощь уже вызвана. Ты держишься на безопасном расстоянии.'};
+ document.getElementById('bpText').textContent=messages[action];
+ if(bpProgress===3){document.getElementById('bpTitle').textContent='Дело раскрыто';document.getElementById('bpText').textContent='Запись и улики переданы взрослым и службам, которые могут вмешаться. Обидчика остановили, а память о питомце останется с тобой. Ты добился справедливости без драки.';document.getElementById('bpChoices').style.display='none';document.getElementById('bpHint').textContent='МИССИЯ ПРОЙДЕНА ✓'}
+}
 </script></body></html>
