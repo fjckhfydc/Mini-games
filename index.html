@@ -229,22 +229,25 @@ function stuntStop(){stuntRun=false;cancelAnimationFrame(stuntRAF);stuntKeys.lef
 function stuntBegin(){stuntReset();stuntRun=true;stuntLast=performance.now();document.getElementById('stuntStart').textContent='ЗАНОВО';stuntRAF=requestAnimationFrame(stuntLoop)}
 function stuntLoop(now){if(!stuntRun)return;let dt=Math.min((now-stuntLast)/16.67,2);stuntLast=now;stuntUpdate(dt);stuntDraw();if(stuntRun)stuntRAF=requestAnimationFrame(stuntLoop)}
 function stuntUpdate(dt){
- const b=stuntBike;b.x+=stuntSpeed*dt;stuntDistance+=stuntSpeed*dt*.08;
+ const b=stuntBike;
+ // Мотоцикл остаётся на экране, а трасса едет навстречу — так трамплины реально достигаются.
+ stuntDistance+=stuntSpeed*dt*.08;
  for(const r of stuntRamps){r.x-=stuntSpeed*dt;if(r.x<-180)r.x+=2500;}
  if(!b.air){
-  b.y=b.groundY-35;
-  const ramp=stuntRamps.find(r=>r.x<b.x+75&&r.x+r.w>b.x+25);
-  if(ramp&&b.x>ramp.x+15){b.air=true;b.vy=-11.5;b.spin=0;b.angle=-.24;}
+  b.x=155;b.y=b.groundY-35;
+  const ramp=stuntRamps.find(r=>r.x<=b.x+45&&r.x+r.w>b.x-20);
+  if(ramp){b.air=true;b.vy=-15.5;b.spin=0;b.angle=-.12;document.getElementById('stuntHint').textContent='В ВОЗДУХЕ! Удерживай ↶ или ↷ для сальто!';}
  }else{
-  b.vy+=.48*dt;b.y+=b.vy*dt;
-  if(stuntKeys.left){b.spin-=.105*dt;b.angle-=.105*dt}
-  if(stuntKeys.right){b.spin+=.105*dt;b.angle+=.105*dt}
+  b.vy+=.36*dt;b.y+=b.vy*dt;
+  if(stuntKeys.left){b.spin-=.14*dt;b.angle-=.14*dt}
+  if(stuntKeys.right){b.spin+=.14*dt;b.angle+=.14*dt}
   if(b.y>=b.groundY-35&&b.vy>0){
    b.y=b.groundY-35;b.vy=0;b.air=false;
    const full=((b.angle%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
    const upright=Math.min(full,Math.abs(full-Math.PI*2));
-   if(upright<.48){stuntDistance+=Math.abs(b.spin)>1?35:0;b.angle=0;b.spin=0;document.getElementById('stuntHint').textContent='Красивая посадка! Продолжай!'}
-   else{stuntRun=false;document.getElementById('stuntHint').textContent='Ой! Неудачное приземление. Нажми «ЗАНОВО».'}
+   const flips=Math.floor(Math.abs(b.spin)/(Math.PI*2));
+   if(upright<.62){stuntDistance+=flips*50;b.angle=0;b.spin=0;document.getElementById('stuntHint').textContent=flips?'САЛЬТО ЗАСЧИТАНО! +'+(flips*50)+' очков':'Отличная посадка! Попробуй сделать сальто.'}
+   else{stuntRun=false;document.getElementById('stuntHint').textContent='Неудачное приземление! Выравнивай байк перед землёй. Нажми «ЗАНОВО».'}
   }
  }
  document.getElementById('stuntScore').textContent=Math.floor(stuntDistance)+' м';
