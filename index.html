@@ -43,7 +43,8 @@
 <canvas id="mannequinCanvas" width="960" height="600" style="display:block;width:100%;height:auto;aspect-ratio:16/10;background:transparent;touch-action:none"></canvas>
 </div>
 <div class="controls"><button class="start" onclick="mannequinBreak()">РАЗОБРАТЬ</button><button onclick="mannequinRestore()">СОБРАТЬ</button><button onclick="mannequinShake()">ТРЯСКА</button></div>
-<p class="hint">Никакой крови или реалистичных повреждений — только детали учебного манекена и игровая физика.</p>
+<div class="controls"><button id="mnBloodToggle" onclick="mannequinToggleBlood()">🩸 КРОВЬ: ВКЛ</button></div>
+<p class="hint">Мультяшные красные брызги при ударах деталей о пол. Без ран и реалистичных повреждений.</p>
 </section>
 <section class="panel" id="arcade"><div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2 id="arcadeTitle"></h2><div class="score" id="arcadeScore">0</div></div><canvas id="gameCanvas" width="360" height="440"></canvas><div class="controls"><button id="left">◀</button><button class="start" id="start">НАЧАТЬ</button><button id="right">▶</button></div><p class="hint" id="arcadeHint"></p></section>
 <section class="panel" id="chessPanel">
@@ -355,9 +356,10 @@ const mannequinParts=[
  {id:'legR',x:515,y:435,w:56,h:150,color:'#9b8be6',name:'Нога'},
  {id:'visor',x:480,y:127,w:45,h:16,color:'#29384f',name:'Визор'}
 ];
-let mnDetached=0,mnDrag=null,mnParticles=[];
+let mnDetached=0,mnDrag=null,mnParticles=[],mnBloodEnabled=true,mnSplats=[];
 function mannequinHud(){document.getElementById('mannequinCount').textContent=mnDetached+' / 7 деталей'}
-function mannequinReset(){mannequinParts.forEach(p=>{p.homeX=p.x;p.homeY=p.y;p.vx=0;p.vy=0;p.angle=0;p.spin=0;p.off=false});mnDetached=0;mnParticles=[];mannequinHud()}
+function mannequinToggleBlood(){mnBloodEnabled=!mnBloodEnabled;document.getElementById("mnBloodToggle").textContent="🩸 КРОВЬ: "+(mnBloodEnabled?"ВКЛ":"ВЫКЛ");if(!mnBloodEnabled)mnSplats=[]}
+function mannequinReset(){mannequinParts.forEach(p=>{p.homeX=p.x;p.homeY=p.y;p.vx=0;p.vy=0;p.angle=0;p.spin=0;p.off=false});mnDetached=0;mnParticles=[];mnSplats=[];mannequinHud()}
 function mannequinDetach(p,power=1){if(p.off)return;p.off=true;mnDetached++;p.vx=(Math.random()-.5)*7*power;p.vy=-3-Math.random()*5*power;p.spin=(Math.random()-.5)*.13;mannequinHud();for(let i=0;i<8;i++)mnParticles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:25,color:p.color})}
 function mannequinBreak(){mannequinParts.forEach(p=>mannequinDetach(p,1))}
 function mannequinRestore(){mannequinParts.forEach(p=>{p.x=p.homeX;p.y=p.homeY;p.vx=0;p.vy=0;p.angle=0;p.spin=0;p.off=false});mnDetached=0;mnParticles=[];mannequinHud()}
@@ -379,9 +381,9 @@ function mannequinDraw(){
   mn.restore();
   if(p.off){mn.fillStyle='#dce5f4';mn.font='12px system-ui';mn.textAlign='center';mn.fillText(p.name,p.x,p.y-p.h/2-9)}
  });
- mnParticles=mnParticles.filter(q=>q.life-->0);mnParticles.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.1;mn.globalAlpha=q.life/25;mn.fillStyle=q.color;mn.fillRect(q.x,q.y,5,5)});mn.globalAlpha=1;
+ mnSplats.forEach(s=>{mn.fillStyle="#a51f38";mn.globalAlpha=.72;mn.beginPath();mn.ellipse(s.x,550,s.r,Math.max(2,s.r*.32),0,0,Math.PI*2);mn.fill();for(const d of s.d){mn.beginPath();mn.arc(s.x+d.x,550+d.y,d.r,0,Math.PI*2);mn.fill()}});mn.globalAlpha=1;\n mnParticles=mnParticles.filter(q=>q.life-->0);mnParticles.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.1;mn.globalAlpha=q.life/25;mn.fillStyle=q.color;mn.fillRect(q.x,q.y,5,5)});mn.globalAlpha=1;
 }
-function mannequinPhysics(){mannequinParts.forEach(p=>{if(!p.off||p===mnDrag)return;p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.angle+=p.spin;if(p.y+p.h/2>550){p.y=550-p.h/2;p.vy*=-.55;p.vx*=.86;p.spin*=.8;if(Math.abs(p.vy)<.7)p.vy=0}if(p.x-p.w/2<0||p.x+p.w/2>960){p.vx*=-.7;p.x=Math.max(p.w/2,Math.min(960-p.w/2,p.x))}})}
+function mannequinPhysics(){mannequinParts.forEach(p=>{if(!p.off||p===mnDrag)return;p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.angle+=p.spin;if(p.y+p.h/2>550){const impact=Math.abs(p.vy);p.y=550-p.h/2;if(mnBloodEnabled&&impact>5&&mnSplats.length<45){const x=Math.max(12,Math.min(948,p.x));mnSplats.push({x,r:5+Math.random()*Math.min(15,impact),d:Array.from({length:5},()=>({x:(Math.random()-.5)*34,y:-Math.random()*9,r:1+Math.random()*3}))})}p.vy*=-.55;p.vx*=.86;p.spin*=.8;if(Math.abs(p.vy)<.7)p.vy=0}if(p.x-p.w/2<0||p.x+p.w/2>960){p.vx*=-.7;p.x=Math.max(p.w/2,Math.min(960-p.w/2,p.x))}})}
 function mannequinFrame(){mannequinPhysics();mannequinDraw();requestAnimationFrame(mannequinFrame)}
 function mnPoint(e){const r=mannequinCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*600/r.height}}
 mannequinCanvas.addEventListener('pointerdown',e=>{const q=mnPoint(e);for(let i=mannequinParts.length-1;i>=0;i--){const p=mannequinParts[i];if(Math.abs(q.x-p.x)<p.w/2+8&&Math.abs(q.y-p.y)<p.h/2+8){if(!p.off)mannequinDetach(p,.7);mnDrag=p;mnDrag.dx=q.x-p.x;mnDrag.dy=q.y-p.y;mnDrag.last=q;mannequinCanvas.setPointerCapture(e.pointerId);break}}});
