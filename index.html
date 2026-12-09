@@ -18,17 +18,21 @@
 <button class="card" onclick="openArcade('reseller')"><div class="emoji">💸</div><h2>Перекуп</h2><div class="desc">Покупай технику подешевле, торгуйся с рынком и продавай дороже. Стань легендой барахолки!</div><span class="play">ЗАРАБОТАТЬ →</span></button>
 </section>
 <section class="panel" id="badpersonPanel">
- <div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2>🕵️ Плохой человек</h2><div class="score" id="bpScore">0/3</div></div>
- <div style="min-height:250px;border-radius:16px;background:radial-gradient(circle at 50% 38%,#424b68,#171d31 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center">
-  <div style="font-size:76px">🧍</div><b style="font-size:20px">Он стоит прямо перед тобой</b><p style="color:#c1c8dc;max-width:420px">Этот человек долго портил тебе жизнь. Ты узнал, что из-за него погиб твой питомец. Сейчас важно не сорваться, а добиться справедливости.</p>
+ <div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2>🕵️ Плохой человек</h2><div class="score" id="bpScore">0/4</div></div>
+ <div style="min-height:250px;border-radius:16px;background:radial-gradient(circle at 50% 38%,#424b68,#171d31 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;position:relative;overflow:hidden">
+  <div id="bpFx" style="font-size:42px;min-height:54px">💨</div>
+  <div id="bpEnemy" style="font-size:76px;transition:transform .25s">🧍</div>
+  <b style="font-size:20px" id="bpEnemyTitle">Он стоит прямо перед тобой</b>
+  <p style="color:#c1c8dc;max-width:420px">Из-за этого типа погиб твой питомец. Это мрачная аркада с абсурдным реквизитом: все предметы здесь мультяшные и никому не причиняют вреда.</p>
  </div>
- <div style="background:#252c49;border-radius:14px;padding:13px;margin-top:12px"><b id="bpTitle">Что будешь делать?</b><p id="bpText" class="hint">Выбирай действия. Твоя цель — собрать доказательства и безопасно остановить его.</p></div>
- <div class="chess-actions" id="bpChoices">
-  <button class="action" onclick="bpChoose('record')">📱 Включить запись</button>
-  <button class="action" onclick="bpChoose('evidence')">🔎 Собрать улики</button>
-  <button class="action" onclick="bpChoose('help')">🛡️ Позвать помощь</button>
+ <div style="background:#252c49;border-radius:14px;padding:13px;margin-top:12px"><b id="bpTitle">Выбери предмет</b><p id="bpText" class="hint">Проверь весь арсенал — у каждого предмета своя нелепая реакция.</p></div>
+ <div class="chess-actions" id="bpChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+  <button class="action" onclick="bpChoose('knife')">🔪 Нож-бутафория</button>
+  <button class="action" onclick="bpChoose('gun')">🔫 Конфетти-пистолет</button>
+  <button class="action" onclick="bpChoose('spray')">🧴 Цветной спрей</button>
+  <button class="action" onclick="bpChoose('bomb')">💣 Бомба-хлопушка</button>
  </div>
- <p class="hint" id="bpHint">3 правильных шага — и дело будет передано тем, кто может разобраться.</p>
+ <p class="hint" id="bpHint">4 предмета · 4 абсурдные реакции. Никакой реалистичной драки.</p>
  <button class="action primary" style="width:100%;margin-top:10px" onclick="bpRestart()">Начать заново</button>
 </section>
 <section class="panel" id="arcade"><div class="bar"><button class="back" onclick="backMenu()">← Меню</button><h2 id="arcadeTitle"></h2><div class="score" id="arcadeScore">0</div></div><canvas id="gameCanvas" width="360" height="440"></canvas><div class="controls"><button id="left">◀</button><button class="start" id="start">НАЧАТЬ</button><button id="right">▶</button></div><p class="hint" id="arcadeHint"></p></section>
@@ -289,14 +293,44 @@ stuntBind('stuntLeanLeft','left');stuntBind('stuntLeanRight','right');
 document.getElementById('stuntStart').addEventListener('click',stuntBegin);
 
 
-/* BAD PERSON STORY */
-let bpProgress=0,bpDone={record:false,evidence:false,help:false};
-function bpRestart(){bpProgress=0;bpDone={record:false,evidence:false,help:false};document.getElementById('bpScore').textContent='0/3';document.getElementById('bpTitle').textContent='Что будешь делать?';document.getElementById('bpText').textContent='Он перед тобой. Собери запись и улики, затем позови помощь.';document.getElementById('bpChoices').style.display='flex';document.getElementById('bpHint').textContent='Выполни три действия, чтобы добиться справедливости.'}
+/* BAD PERSON ARCADE */
+let bpProgress=0,bpDone={knife:false,gun:false,spray:false,bomb:false};
+function bpRestart(){
+ bpProgress=0;bpDone={knife:false,gun:false,spray:false,bomb:false};
+ document.getElementById('bpScore').textContent='0/4';
+ document.getElementById('bpTitle').textContent='Выбери предмет';
+ document.getElementById('bpText').textContent='Проверь весь арсенал — у каждого предмета своя нелепая реакция.';
+ document.getElementById('bpEnemy').textContent='🧍';
+ document.getElementById('bpEnemy').style.transform='translateX(0) rotate(0)';
+ document.getElementById('bpEnemyTitle').textContent='Он стоит прямо перед тобой';
+ document.getElementById('bpFx').textContent='💨';
+ document.getElementById('bpChoices').style.display='grid';
+ document.querySelectorAll('#bpChoices button').forEach(b=>{b.disabled=false;b.style.opacity='1'});
+ document.getElementById('bpHint').textContent='4 предмета · 4 абсурдные реакции. Никакой реалистичной драки.';
+}
 function bpChoose(action){
- if(bpDone[action]){document.getElementById('bpHint').textContent='Это действие уже выполнено. Выбери другое.';return}
- bpDone[action]=true;bpProgress++;document.getElementById('bpScore').textContent=bpProgress+'/3';
- const messages={record:'Запись сохранена. Теперь есть подтверждение происходящего.',evidence:'Ты нашёл важные доказательства и сохранил их.',help:'Помощь уже вызвана. Ты держишься на безопасном расстоянии.'};
- document.getElementById('bpText').textContent=messages[action];
- if(bpProgress===3){document.getElementById('bpTitle').textContent='Дело раскрыто';document.getElementById('bpText').textContent='Запись и улики переданы взрослым и службам, которые могут вмешаться. Обидчика остановили, а память о питомце останется с тобой. Ты добился справедливости без драки.';document.getElementById('bpChoices').style.display='none';document.getElementById('bpHint').textContent='МИССИЯ ПРОЙДЕНА ✓'}
+ if(bpDone[action])return;
+ bpDone[action]=true;bpProgress++;
+ const reactions={
+  knife:{title:'Нож-бутафория',fx:'✂️📄',enemy:'🧍‍♂️',line:'Ты эффектно разрезал бумажную мишень рядом с ним. Он посмотрел на реквизит и выдал: «Это вообще из картона?!»',pose:'translateX(12px) rotate(4deg)'},
+  gun:{title:'Конфетти-пистолет',fx:'🎉✨',enemy:'😳',line:'ПУФ! В воздухе конфетти. Он теперь выглядит как проигравший на детском празднике.',pose:'translateX(-16px) rotate(-5deg)'},
+  spray:{title:'Цветной спрей',fx:'🌈☁️',enemy:'🤧',line:'В сторону улетело облачко цветного дыма. Он чихнул от неожиданности и отряхнул блёстки с плеча.',pose:'translateX(18px)'},
+  bomb:{title:'Бомба-хлопушка',fx:'🎊💨',enemy:'🙃',line:'ГРОМКИЙ ХЛОП — и всё вокруг в бумажных звёздах. Он молча достал табличку: «Я понял намёк».',pose:'translateX(-12px) rotate(3deg)'}
+ };
+ const r=reactions[action];
+ document.getElementById('bpTitle').textContent=r.title;
+ document.getElementById('bpText').textContent=r.line;
+ document.getElementById('bpFx').textContent=r.fx;
+ document.getElementById('bpEnemy').textContent=r.enemy;
+ document.getElementById('bpEnemy').style.transform=r.pose;
+ document.getElementById('bpEnemyTitle').textContent='Реакция: '+r.title;
+ document.getElementById('bpScore').textContent=bpProgress+'/4';
+ const btn=document.querySelector('#bpChoices button[onclick="bpChoose(\''+action+'\')"]');
+ if(btn){btn.disabled=true;btn.style.opacity='.45';}
+ if(bpProgress===4){
+  document.getElementById('bpTitle').textContent='АРСЕНАЛ ПРОЙДЕН';
+  document.getElementById('bpText').textContent='Весь реквизит отработал своё. Он в конфетти, ты — с победой, а питомец навсегда останется героем этой истории.';
+  document.getElementById('bpHint').textContent='МИССИЯ ПРОЙДЕНА ✓';
+ }
 }
 </script></body></html>
